@@ -1,0 +1,30 @@
+# Git and VCS
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+.build/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+.env
+
+# Node / Frontend
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+# (no docker files ignored)

@@ -1,0 +1,53 @@
+# Docker Compose configuration for API, Redis, and worker
+# Compose Spec compatible (omit version)
+
+x-shared-environment: &shared-env
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  DOWNLOADS_DIR: ${DOWNLOADS_DIR:-/data/downloads}
+  UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  api:
+    build:
+      context: .
+    restart: unless-stopped
+    environment: *shared-env
+    ports:
+      - "8000:8000"
+    volumes:
+      - downloads:/data/downloads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+    restart: unless-stopped
+    environment: *shared-env
+    command: >-
+      sh -c "rq worker -u ${REDIS_URL:-redis://redis:6379/0} default"
+    volumes:
+      - downloads:/data/downloads
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  downloads:
