@@ -1,0 +1,8 @@
+from pydantic import BaseModel
+
+
+class HealthResponse(BaseModel):
+    status: str = "ok"
+    app: str
+    version: str
+    environment: str
